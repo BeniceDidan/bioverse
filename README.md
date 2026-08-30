@@ -55,10 +55,13 @@ npm run dev
 Dibangun bertahap. Lihat commit history / dokumentasi untuk progres tiap modul:
 
 - [x] Fondasi: auth, layout, home
-- [ ] Modul Materi (Jaringan Hewan)
-- [ ] Virtual Microscope
-- [ ] AI Tutor
-- [ ] Video Pembelajaran
-- [ ] Kuis Interaktif
-- [ ] Dashboard Siswa & Guru
-- [ ] Search, notifikasi, aksesibilitas, performa
+- [x] Modul Materi (Jaringan Hewan) — termasuk unggah PDF guru + AI Expand
+- [x] Virtual Microscope / Atlas Histologi — preparat, label, perbesaran
+- [x] AI Tutor
+- [x] Video Pembelajaran
+- [x] Kuis Interaktif — 6 tipe soal + generate lewat AI
+- [x] Dashboard Siswa & Guru — termasuk ekspor nilai .xlsx
+- [x] Gamifikasi — kumpulan tautan game (Wordwall, Quizizz, dll.)
+- [x] Search materi (mencari sampai ke isi, bukan hanya judul)
+- [ ] Notifikasi — model sudah ada di skema, modul API-nya belum dibuat
+- [ ] Audit aksesibilitas & performa menyeluruh

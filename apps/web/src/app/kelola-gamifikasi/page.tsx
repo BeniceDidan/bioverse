@@ -87,6 +87,29 @@ export default function KelolaGamifikasiPage() {
     },
   });
 
+  const deleteAllMutation = useMutation({
+    mutationFn: () => apiClient.delete<{ message: string }>("/api/teacher/games/games/all"),
+    onSuccess: () => {
+      setConfirmState(null);
+      queryClient.invalidateQueries({ queryKey: ["teacher-games"] });
+    },
+    onError: (err) =>
+      setFormError(err instanceof ApiClientError ? err.message : "Gagal menghapus semua game"),
+  });
+
+  function handleDeleteAll() {
+    setConfirmState({
+      title: `Hapus semua ${games.length} game?`,
+      description:
+        "Seluruh daftar game akan terhapus dan hilang dari halaman Gamifikasi siswa. Game aslinya di Wordwall dan sejenisnya tidak ikut terhapus. Tindakan ini tidak bisa dibatalkan.",
+      confirmLabel: "Hapus Semua",
+      onConfirm: () => {
+        setConfirmState(null);
+        deleteAllMutation.mutate();
+      },
+    });
+  }
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setFormError(null);
@@ -186,7 +209,20 @@ export default function KelolaGamifikasiPage() {
       </Card>
 
       <div className="mt-10 space-y-3">
-        <h2 className="font-heading font-semibold text-foreground">Game Anda</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-heading font-semibold text-foreground">Game Anda</h2>
+          {games.length > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-destructive hover:bg-destructive/10"
+              onClick={handleDeleteAll}
+              loading={deleteAllMutation.isPending}
+            >
+              <Trash2 className="size-4" /> Hapus Semua
+            </Button>
+          )}
+        </div>
         {games.map((game) => (
           <Card key={game.id}>
             <CardContent className="flex flex-wrap items-center gap-4 p-4">
@@ -251,7 +287,7 @@ export default function KelolaGamifikasiPage() {
         onOpenChange={(open) => {
           if (!open) setConfirmState(null);
         }}
-        loading={deleteMutation.isPending}
+        loading={deleteMutation.isPending || deleteAllMutation.isPending}
       />
     </div>
   );

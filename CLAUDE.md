@@ -2,9 +2,13 @@
 
 ## Read this first if you're a new Claude Code session
 
-The user is moving from a Windows laptop to a MacBook (Apple Silicon)
-and cloning this repo there. You may be starting this conversation
-with no memory of this project's history. Unlike some of the user's
+The project has moved machines twice: Windows laptop to a MacBook
+(Apple Silicon), and on 2026-08-30 back to a Windows 11 PC, which is
+where it lives now. On that PC the toolchain is portable and
+user-scope — Node and PostgreSQL are unpacked under
+`%LOCALAPPDATA%\Programs` rather than installed, because the shell
+there has no admin rights. You may be starting this conversation with
+no memory of this project's history. Unlike some of the user's
 other repos, BioVerse wasn't built in one long single session with a
 running narrative — it's been developed commit-by-commit over time, so
 **`git log` (full messages, not just `--oneline`) is the authoritative
@@ -33,12 +37,14 @@ creates a STUDENT account; the server re-derives the role from
 `TEACHER_ALLOWLIST_EMAILS` regardless of what the client sends, so
 teacher access can't be self-granted by calling the API directly.
 
-**The README's module checklist is stale** — it shows only "Fondasi:
-auth, layout, home" as done, but the codebase already has working
-routes for materi, quiz (+ kelola-kuis), virtual-microscope (+
-kelola-mikroskop), video (+ kelola-video), ai-tutor, dashboard,
-search, and upload-materi. Trust the actual code and `git log`, not
-that checklist, when assessing what's built.
+**The README's module checklist was stale and was corrected on
+2026-08-30**; it now matches the code. The one box still open that
+might surprise you is notifications: the navbar shows a bell and the
+schema has a `Notification` model, but there is no notifications
+module in the API at all, so nothing populates it. Everything else —
+materi, quiz (+ kelola-kuis), virtual-microscope (+ kelola-mikroskop),
+video (+ kelola-video), gamifikasi (+ kelola-gamifikasi), ai-tutor,
+dashboard, search and upload-materi — is built and working.
 
 ## Stack & structure
 
@@ -255,6 +261,26 @@ gotcha below before loosening this.
   It is the database going to sleep, not a crash or a Prisma bug — but
   it stacks with Render's own 15-minute spin-down, so the first
   request after a quiet spell can be waiting on *two* cold starts.
+- **A microscope label's `magnification` is nullable on purpose, and
+  belongs to the slide rather than to the label.** It replaced the old
+  `example` column on 2026-08-30 at the teacher's request; the
+  migration dropped that column, so labels created before it hold
+  `null`. The student view skips the row entirely when it is null
+  instead of showing an invented number — a wrong magnification on a
+  teaching site is a fact students would learn, so blank is the honest
+  state. Because one photograph is taken down one objective, every
+  label on a slide must agree, which is why the value is set through
+  `POST /api/teacher/microscope/slides/:id/magnification` for the whole
+  slide at once rather than label by label. Only 40, 100, 400 and 1000
+  are accepted, and that list lives in `magnificationSchema` in
+  `packages/shared` so the form, the API and the bulk action cannot
+  drift apart.
+- **Labels sit inside an `overflow-hidden` box, so anything anchored to
+  a dot near the edge gets clipped.** The picture frame clips its
+  overflow to keep its rounded corners; a label centred on a dot at
+  x=94% was cut in half on phones. Labels now grow inward — leftward
+  for dots on the right, rightward on the left, upward at the bottom.
+  Keep that in mind before centring anything else on a hotspot.
 
 ## Two smaller things worth knowing
 

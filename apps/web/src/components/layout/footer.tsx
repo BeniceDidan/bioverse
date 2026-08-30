@@ -10,6 +10,7 @@ const LEARN_LINKS = [
   { href: "/virtual-microscope", label: "Atlas Histologi" },
   { href: "/ai-tutor", label: "AI Tutor" },
   { href: "/kuis", label: "Kuis Interaktif" },
+  { href: "/video", label: "Video Pembelajaran" },
   { href: "/gamifikasi", label: "Gamifikasi" },
 ];
 

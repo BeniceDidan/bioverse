@@ -13,6 +13,7 @@ const STATIC_ROUTES = [
   { path: "/ai-tutor", priority: 0.7, changeFrequency: "monthly" as const },
   { path: "/kuis", priority: 0.7, changeFrequency: "weekly" as const },
   { path: "/video", priority: 0.7, changeFrequency: "weekly" as const },
+  { path: "/gamifikasi", priority: 0.7, changeFrequency: "weekly" as const },
   { path: "/tentang", priority: 0.5, changeFrequency: "yearly" as const },
   { path: "/privacy", priority: 0.3, changeFrequency: "yearly" as const },
   { path: "/terms", priority: 0.3, changeFrequency: "yearly" as const },
