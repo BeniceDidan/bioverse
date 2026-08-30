@@ -1,4 +1,4 @@
-import { BookOpen, Video, ListChecks, Microscope, Bot } from "lucide-react";
+import { BookOpen, Video, ListChecks, Microscope, Bot, Gamepad2 } from "lucide-react";
 import { Reveal } from "./reveal";
 
 export function FeatureHighlightCards({ materiCount }: { materiCount: number }) {
@@ -33,10 +33,16 @@ export function FeatureHighlightCards({ materiCount }: { materiCount: number }) 
       label: "AI Tutor",
       bg: "bg-secondary/10 text-secondary",
     },
+    {
+      icon: Gamepad2,
+      value: "Baru",
+      label: "Gamifikasi",
+      bg: "bg-accent/20 text-accent-foreground",
+    },
   ];
 
   return (
-    <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
       {cards.map((c, i) => (
         <Reveal key={c.label} delay={i * 0.05}>
           <div className="flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-sm">

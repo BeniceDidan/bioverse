@@ -10,6 +10,7 @@ import { aiTutorRouter } from "./modules/ai-tutor/ai-tutor.routes";
 import { microscopeRouter, teacherMicroscopeRouter } from "./modules/microscope/microscope.routes";
 import { quizRouter, teacherQuizRouter } from "./modules/quiz/quiz.routes";
 import { videoRouter, teacherVideoRouter } from "./modules/video/video.routes";
+import { gameRouter, teacherGameRouter } from "./modules/game/game.routes";
 import { dashboardRouter } from "./modules/dashboard/dashboard.routes";
 import { filesRouter } from "./modules/files/files.routes";
 
@@ -46,6 +47,8 @@ export function createApp() {
   app.use("/api/teacher/quiz", teacherQuizRouter);
   app.use("/api/video", videoRouter);
   app.use("/api/teacher/video", teacherVideoRouter);
+  app.use("/api/games", gameRouter);
+  app.use("/api/teacher/games", teacherGameRouter);
   app.use("/api/dashboard", dashboardRouter);
   app.use("/api/files", filesRouter);
 

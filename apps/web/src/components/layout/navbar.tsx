@@ -15,6 +15,7 @@ import {
   Bot,
   ListChecks,
   Video,
+  Gamepad2,
   LayoutDashboard,
   ChevronDown,
 } from "lucide-react";
@@ -74,6 +75,12 @@ const MAIN_LINKS = [
     label: "Video",
     icon: Video,
     teacher: { href: "/kelola-video", label: "Kelola Video" },
+  },
+  {
+    href: "/gamifikasi",
+    label: "Game",
+    icon: Gamepad2,
+    teacher: { href: "/kelola-gamifikasi", label: "Kelola Game" },
   },
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   // "Tentang" deliberately lives only in the footer: it is a profile page

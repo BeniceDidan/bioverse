@@ -116,6 +116,7 @@ model User {
   microscopeSlides    MicroscopeSlide[]
   quizzes             Quiz[]
   videos              Video[]
+  gameLinks           GameLink[]
 
   @@map("users")
 }
@@ -214,6 +215,7 @@ model MaterialSection {
   videos           Video[]
   microscopeSlides MicroscopeSlide[]
   quizzes          Quiz[]
+  gameLinks        GameLink[]
   progress         Progress[]
   bookmarks        Bookmark[]
 
@@ -276,6 +278,32 @@ model Video {
   @@map("videos")
 }
 
+/// A link out to a game built elsewhere — Wordwall, Quizizz and friends.
+/// BioVerse deliberately does not host the game itself: teachers already build
+/// these in tools they know, and re-implementing them here would mean
+/// maintaining a game engine for no pedagogical gain. The section link is
+/// optional so a teacher can collect general Jaringan Hewan games before any
+/// submateri exists.
+model GameLink {
+  id                String           @id @default(cuid())
+  materialSectionId String?
+  materialSection   MaterialSection? @relation(fields: [materialSectionId], references: [id], onDelete: SetNull)
+  teacherId         String?
+  teacher           User?            @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+  title             String
+  description       String
+  url               String
+  /// Derived from the URL host, not typed by hand, so the badge on the card
+  /// can never disagree with where the link actually goes.
+  provider          String
+  isPublished       Boolean          @default(false)
+  order             Int              @default(0)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@index([materialSectionId])
+  @@map("game_links")
+}
 
 model MicroscopeSlide {
   id                String            @id @default(cuid())
