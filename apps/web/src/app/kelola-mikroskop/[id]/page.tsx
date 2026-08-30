@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Rocket, EyeOff, Trash2, Plus, X, AlertCircle } from "lucide-react";
+import { MAGNIFICATIONS } from "@bioverse/shared";
 import { useAuthStore } from "@/lib/auth-store";
 import { apiClient, ApiClientError } from "@/lib/api-client";
 import { resolveFileUrl } from "@/lib/resolve-file-url";
@@ -15,13 +16,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
+/* Magnification is held as a string like every other field here so the form
+   stays one plain object; it is turned into a number just before saving,
+   because the API only accepts 40, 100, 400 or 1000. */
 const EMPTY_FORM = {
   label: "",
   tissueFunction: "",
   characteristics: "",
   location: "",
-  example: "",
+  magnification: "",
 };
+
+/** What the API actually receives — magnification as a real number. */
+type HotspotPayload = Omit<typeof EMPTY_FORM, "magnification"> & { magnification: number };
 
 export default function AnnotateSlidePage() {
   const params = useParams<{ id: string }>();
@@ -51,7 +58,7 @@ export default function AnnotateSlidePage() {
   const [formError, setFormError] = useState<string | null>(null);
 
   const createMutation = useMutation({
-    mutationFn: (data: typeof EMPTY_FORM & { xPercent: number; yPercent: number }) =>
+    mutationFn: (data: HotspotPayload & { xPercent: number; yPercent: number }) =>
       apiClient.post(`/api/teacher/microscope/slides/${params.id}/hotspots`, data),
     onSuccess: () => {
       setPendingPos(null);
@@ -63,7 +70,7 @@ export default function AnnotateSlidePage() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: typeof EMPTY_FORM }) =>
+    mutationFn: ({ id, data }: { id: string; data: HotspotPayload }) =>
       apiClient.patch(`/api/teacher/microscope/hotspots/${id}`, data),
     onSuccess: () => {
       setEditingId(null);
@@ -132,7 +139,7 @@ export default function AnnotateSlidePage() {
       tissueFunction: h.tissueFunction,
       characteristics: h.characteristics,
       location: h.location,
-      example: h.example,
+      magnification: h.magnification ? String(h.magnification) : "",
     });
   }
 
@@ -148,10 +155,15 @@ export default function AnnotateSlidePage() {
       setFormError("Label dan fungsi wajib diisi.");
       return;
     }
+    if (!form.magnification) {
+      setFormError("Pilih perbesaran mikroskopnya.");
+      return;
+    }
+    const payload: HotspotPayload = { ...form, magnification: Number(form.magnification) };
     if (pendingPos) {
-      createMutation.mutate({ ...form, xPercent: pendingPos.x, yPercent: pendingPos.y });
+      createMutation.mutate({ ...payload, xPercent: pendingPos.x, yPercent: pendingPos.y });
     } else if (editingId) {
-      updateMutation.mutate({ id: editingId, data: form });
+      updateMutation.mutate({ id: editingId, data: payload });
     }
   }
 
@@ -287,13 +299,23 @@ export default function AnnotateSlidePage() {
                       />
                     </div>
                     <div>
-                      <Label htmlFor="example">Contoh</Label>
-                      <Input
-                        id="example"
-                        value={form.example}
-                        onChange={(e) => setForm({ ...form, example: e.target.value })}
-                        placeholder="Bagian utama penyusun testis"
-                      />
+                      <Label htmlFor="magnification">Perbesaran</Label>
+                      <select
+                        id="magnification"
+                        value={form.magnification}
+                        onChange={(e) => setForm({ ...form, magnification: e.target.value })}
+                        className="mt-1.5 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
+                      >
+                        <option value="">Pilih perbesaran...</option>
+                        {MAGNIFICATIONS.map((m) => (
+                          <option key={m} value={m}>
+                            {m} kali
+                          </option>
+                        ))}
+                      </select>
+                      <p className="mt-1 text-[11px] text-muted-foreground">
+                        Perbesaran mikroskop cahaya saat preparat ini difoto.
+                      </p>
                     </div>
 
                     {formError && (

@@ -276,6 +276,7 @@ model Video {
   @@map("videos")
 }
 
+
 model MicroscopeSlide {
   id                String            @id @default(cuid())
   materialSectionId String
@@ -307,7 +308,10 @@ model MicroscopeHotspot {
   tissueFunction  String
   characteristics String
   location        String
-  example         String
+  // Perbesaran mikroskop cahaya saat preparat difoto: 40, 100, 400 or 1000.
+  // Nullable because labels created before this replaced the old "Contoh"
+  // field have no honest value to show — better blank than an invented one.
+  magnification   Int?
   createdAt       DateTime        @default(now())
 
   @@index([slideId])

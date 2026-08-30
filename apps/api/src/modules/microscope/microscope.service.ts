@@ -145,7 +145,7 @@ interface HotspotInput {
   tissueFunction: string;
   characteristics: string;
   location: string;
-  example: string;
+  magnification: number;
 }
 
 export async function createHotspot(slideId: string, teacherId: string, input: HotspotInput) {

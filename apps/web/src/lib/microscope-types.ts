@@ -8,7 +8,7 @@ export interface MicroscopeHotspot {
   tissueFunction: string;
   characteristics: string;
   location: string;
-  example: string;
+  magnification: number | null;
   createdAt: string;
 }
 

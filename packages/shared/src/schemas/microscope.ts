@@ -11,8 +11,19 @@ export const createHotspotSchema = z.object({
   tissueFunction: z.string().trim().min(1, "Fungsi wajib diisi").max(500),
   characteristics: z.string().trim().min(1, "Ciri-ciri wajib diisi").max(500),
   location: z.string().trim().min(1, "Lokasi wajib diisi").max(200),
-  example: z.string().trim().min(1, "Contoh wajib diisi").max(500),
+  magnification: z.union([
+    z.literal(40),
+    z.literal(100),
+    z.literal(400),
+    z.literal(1000),
+  ], { errorMap: () => ({ message: "Pilih perbesaran" }) }),
 });
+
+/** The magnifications a light microscope actually offers, in the order a
+ * student meets them on the revolving nosepiece. Kept here so the teacher
+ * form, the API and the student view can never disagree about the options. */
+export const MAGNIFICATIONS = [40, 100, 400, 1000] as const;
+export type Magnification = (typeof MAGNIFICATIONS)[number];
 export type CreateHotspotInput = z.infer<typeof createHotspotSchema>;
 
 export const updateHotspotSchema = createHotspotSchema.partial();

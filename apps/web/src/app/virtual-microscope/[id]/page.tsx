@@ -70,6 +70,14 @@ export default function MicroscopeViewerPage() {
               {slide.hotspots.map((h, i) => {
                 const isSelected = selectedId === h.id;
                 const isRevealed = showAllLabels || isSelected;
+                /* The picture box clips its overflow so the image keeps its rounded
+                   corners, which means a label centred on a dot near the edge gets
+                   cut in half. Anchor it to grow inward instead: leftward for dots
+                   on the right, rightward for dots on the left, upward at the very
+                   bottom. Dots in the middle keep the original centred look. */
+                const nearRight = h.xPercent > 72;
+                const nearLeft = h.xPercent < 28;
+                const nearBottom = h.yPercent > 86;
                 return (
                   <div
                     key={h.id}
@@ -87,7 +95,17 @@ export default function MicroscopeViewerPage() {
                       {i + 1}
                     </button>
                     {isRevealed && (
-                      <span className="absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-xs font-medium text-background shadow-lg">
+                      <span
+                        className={cn(
+                          "absolute z-10 max-w-[45vw] rounded-md bg-foreground px-2 py-1 text-xs font-medium leading-snug text-background shadow-lg sm:max-w-[220px]",
+                          nearBottom ? "bottom-full mb-1" : "top-full mt-1",
+                          nearRight
+                            ? "right-1/2 translate-x-3"
+                            : nearLeft
+                              ? "left-1/2 -translate-x-3"
+                              : "left-1/2 -translate-x-1/2"
+                        )}
+                      >
                         {h.label}
                       </span>
                     )}
@@ -127,13 +145,21 @@ export default function MicroscopeViewerPage() {
                           <p className="text-muted-foreground">{selected.location}</p>
                         </div>
                       </div>
-                      <div className="flex gap-2">
-                        <Quote className="mt-0.5 size-4 shrink-0 text-primary" />
-                        <div>
-                          <p className="font-medium text-foreground">Contoh</p>
-                          <p className="text-muted-foreground">{selected.example}</p>
+                      {/* Older labels predate this field and carry no honest
+                          value, so the row simply stays away rather than
+                          showing a made-up magnification. */}
+                      {selected.magnification && (
+                        <div className="flex gap-2">
+                          <Quote className="mt-0.5 size-4 shrink-0 text-primary" />
+                          <div>
+                            <p className="font-medium text-foreground">Perbesaran</p>
+                            <p className="text-muted-foreground">
+                              {selected.magnification} kali{" "}
+                              <span className="text-xs">(mikroskop cahaya)</span>
+                            </p>
+                          </div>
                         </div>
-                      </div>
+                      )}
                     </div>
                   </CardContent>
                 </Card>
