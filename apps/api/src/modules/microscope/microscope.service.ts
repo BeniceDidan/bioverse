@@ -117,6 +117,19 @@ export async function setSlidePublished(slideId: string, teacherId: string, isPu
   return prisma.microscopeSlide.update({ where: { id: slideId }, data: { isPublished } });
 }
 
+/** Magnification is really a property of the photograph, not of each label on
+ * it: one picture was taken down one objective, so every label must agree. This
+ * sets them all at once — which is also the only sane way to fill in labels
+ * created before the field existed, rather than opening each one by hand. */
+export async function setSlideMagnification(slideId: string, teacherId: string, magnification: number) {
+  await getOwnedSlide(slideId, teacherId);
+  const result = await prisma.microscopeHotspot.updateMany({
+    where: { slideId },
+    data: { magnification },
+  });
+  return result.count;
+}
+
 export async function deleteSlide(slideId: string, teacherId: string) {
   const slide = await getOwnedSlide(slideId, teacherId);
   await prisma.microscopeSlide.delete({ where: { id: slideId } });

@@ -46,6 +46,19 @@ export const unpublishSlide = asyncHandler(async (req: Request, res: Response) =
   res.status(200).json({ success: true, data: { slide } });
 });
 
+export const setSlideMagnification = asyncHandler(async (req: Request, res: Response) => {
+  // Body already validated against setSlideMagnificationSchema in the route.
+  const count = await microscopeService.setSlideMagnification(
+    req.params.id,
+    req.user!.id,
+    req.body.magnification
+  );
+  res.status(200).json({
+    success: true,
+    data: { count, message: `Perbesaran ${req.body.magnification} kali diterapkan ke ${count} label` },
+  });
+});
+
 export const deleteSlide = asyncHandler(async (req: Request, res: Response) => {
   await microscopeService.deleteSlide(req.params.id, req.user!.id);
   res.status(200).json({ success: true, data: { message: "Preparat dihapus" } });

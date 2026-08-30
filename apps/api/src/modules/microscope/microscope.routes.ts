@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createHotspotSchema, updateHotspotSchema } from "@bioverse/shared";
+import { createHotspotSchema, updateHotspotSchema, setSlideMagnificationSchema } from "@bioverse/shared";
 import { requireAuth, requireRole } from "../../middleware/auth";
 import { csrfProtection } from "../../middleware/security";
 import { validateBody } from "../../middleware/validate";
@@ -16,6 +16,14 @@ teacherMicroscopeRouter.get("/slides/:id", microscopeController.getSlide);
 teacherMicroscopeRouter.patch("/slides/:id", csrfProtection, microscopeController.updateSlide);
 teacherMicroscopeRouter.post("/slides/:id/publish", csrfProtection, microscopeController.publishSlide);
 teacherMicroscopeRouter.post("/slides/:id/unpublish", csrfProtection, microscopeController.unpublishSlide);
+// Sets one magnification across every label on a slide, because the value
+// belongs to the photograph rather than to each dot placed on it.
+teacherMicroscopeRouter.post(
+  "/slides/:id/magnification",
+  csrfProtection,
+  validateBody(setSlideMagnificationSchema),
+  microscopeController.setSlideMagnification
+);
 // Before "/slides/:id" so "all" isn't mistaken for a slide id.
 teacherMicroscopeRouter.delete("/slides/all", csrfProtection, microscopeController.deleteAllSlides);
 teacherMicroscopeRouter.delete("/slides/:id", csrfProtection, microscopeController.deleteSlide);

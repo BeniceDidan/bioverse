@@ -90,6 +90,26 @@ export default function AnnotateSlidePage() {
     },
   });
 
+  // Labels made before Perbesaran existed have no value, and opening each one
+  // by hand to fix that is exactly the tedium this avoids. One picture was shot
+  // down one objective, so the whole slide can be set in a single action.
+  const [bulkMagnification, setBulkMagnification] = useState("");
+  const [bulkNote, setBulkNote] = useState<string | null>(null);
+
+  const bulkMagnificationMutation = useMutation({
+    mutationFn: (magnification: number) =>
+      apiClient.post<{ count: number; message: string }>(
+        `/api/teacher/microscope/slides/${params.id}/magnification`,
+        { magnification }
+      ),
+    onSuccess: (data) => {
+      setBulkNote(data.message);
+      queryClient.invalidateQueries({ queryKey: ["teacher-microscope-slide", params.id] });
+    },
+    onError: (err) =>
+      setBulkNote(err instanceof ApiClientError ? err.message : "Gagal menerapkan perbesaran"),
+  });
+
   const publishMutation = useMutation({
     mutationFn: () => apiClient.post(`/api/teacher/microscope/slides/${params.id}/publish`),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["teacher-microscope-slide", params.id] }),
@@ -202,6 +222,41 @@ export default function AnnotateSlidePage() {
                 </Button>
               )}
             </div>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-end gap-3 rounded-xl border border-border bg-muted/30 p-3">
+            <div className="min-w-[190px] flex-1">
+              <Label htmlFor="bulk-magnification">Perbesaran seluruh preparat</Label>
+              <select
+                id="bulk-magnification"
+                value={bulkMagnification}
+                onChange={(e) => {
+                  setBulkMagnification(e.target.value);
+                  setBulkNote(null);
+                }}
+                className="mt-1.5 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
+              >
+                <option value="">Pilih perbesaran...</option>
+                {MAGNIFICATIONS.map((m) => (
+                  <option key={m} value={m}>
+                    {m} kali
+                  </option>
+                ))}
+              </select>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={!bulkMagnification}
+              loading={bulkMagnificationMutation.isPending}
+              onClick={() => bulkMagnificationMutation.mutate(Number(bulkMagnification))}
+            >
+              Terapkan ke semua label
+            </Button>
+            <p className="basis-full text-xs text-muted-foreground">
+              Satu foto diambil pada satu perbesaran, jadi semua label di preparat ini memakai angka
+              yang sama. {bulkNote && <span className="font-medium text-foreground">{bulkNote}</span>}
+            </p>
           </div>
 
           <p className="mt-2 text-sm text-muted-foreground">

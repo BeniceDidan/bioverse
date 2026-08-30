@@ -1,5 +1,18 @@
 import { z } from "zod";
 
+/** The four magnifications a light microscope offers. Declared once and reused
+ * by both the per-label form and the "apply to every label" action so the two
+ * can never accept different values. */
+export const magnificationSchema = z.union(
+  [z.literal(40), z.literal(100), z.literal(400), z.literal(1000)],
+  { errorMap: () => ({ message: "Pilih perbesaran" }) }
+);
+
+export const setSlideMagnificationSchema = z.object({
+  magnification: magnificationSchema,
+});
+export type SetSlideMagnificationInput = z.infer<typeof setSlideMagnificationSchema>;
+
 export const createHotspotSchema = z.object({
   xPercent: z.number().min(0).max(100),
   yPercent: z.number().min(0).max(100),
@@ -11,12 +24,7 @@ export const createHotspotSchema = z.object({
   tissueFunction: z.string().trim().min(1, "Fungsi wajib diisi").max(500),
   characteristics: z.string().trim().min(1, "Ciri-ciri wajib diisi").max(500),
   location: z.string().trim().min(1, "Lokasi wajib diisi").max(200),
-  magnification: z.union([
-    z.literal(40),
-    z.literal(100),
-    z.literal(400),
-    z.literal(1000),
-  ], { errorMap: () => ({ message: "Pilih perbesaran" }) }),
+  magnification: magnificationSchema,
 });
 
 /** The magnifications a light microscope actually offers, in the order a
